@@ -1,4 +1,5 @@
-/* Crater core wrapper */
+ 
+
 typedef unsigned int   U32;
 typedef unsigned short U16;
 typedef unsigned char  U8;
@@ -6,12 +7,10 @@ typedef short          S16;
 typedef struct { float x, y, z; } Vec3;
 #include "../include/sad_core_api.h"
 
-/* Declare memset */
 extern void *memset(void *dest, int value, __SIZE_TYPE__ count);
 
 #include "../../source/src/crater_core.c"
 
-/* Layout sanity checks */
 _Static_assert(sizeof(SADGmMesh) == sizeof(GmMesh), "SADGmMesh ABI mismatch");
 _Static_assert(sizeof(SADGmStats) == sizeof(GmStats), "SADGmStats ABI mismatch");
 
@@ -63,5 +62,5 @@ int SAD_FindSurface(SADGmMesh *mesh, const SADVec3 *blast_input, float probe_rad
 
 SAD_u32 SAD_CoreApiVersion(void)
 {
-    return 0x00010000u; /* Crater adapter v1 */
+    return 0x00010000u;  
 }

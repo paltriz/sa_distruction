@@ -1,0 +1,10 @@
+# F10 (all view-blocking boxes of the map off) and a collapse: the hall comes down while the boxes are off; F10 again
+# brings back all of them but the one that stood in the hall; F8 at the end puts that one back as well.
+f5
+f10
+shot 2375.32 1179.71 20.81 2
+expect IT COMES DOWN
+expect view-blocking box of the game stood in it
+f10
+min boxesoff 1
+max ghost 0

@@ -1,0 +1,16 @@
+# Caligula's: the tower (8480) stands ON the podium (9037, another object with other textures). The tower comes down, its
+# rubble lies on the podium; the podium comes down after it - and what is left of the tower up there (heap, pieces, its
+# own floor) goes down with it. The neon tubes that run round all the wings (9124, one object) lose the part over what fell.
+f5
+collateral
+shot 2256.79 1648.49 81.88 2
+expect the rubble of model 8480 has come down on model 9037
+expect rubble of model 8480 lay on it: it goes down with it
+expect model=9124 (decoration) hangs on it in part
+max float 20      # (v4.4: a few square metres of the tower's rubble at the edge of the podium roof stay up there)
+max ghost 0
+min fell 2
+max holes 14
+max steep 30
+min boxesoff 2
+min apron 12

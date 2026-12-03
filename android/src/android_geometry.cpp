@@ -1,4 +1,4 @@
-// Visual geometry only
+ 
 #include "sad_android_geometry.h"
 #include "sad_core_api.h"
 #include <cstdlib>
@@ -18,9 +18,9 @@ struct Grave { void* geometry; uint32_t tick; };
 static SADAndroidApi g_api{};
 static Grave g_graves[64]{};
 static uint32_t g_graveCount=0, g_tick=0;
-// CBuilding stride 0x3C
+
 static constexpr uint32_t kBuildingStride=0x3C;
-// Morph target offset
+
 static constexpr uint32_t kGeometryMorphTargetOffset=0x60;
 static constexpr uint32_t kGeometryHeaderSize=0x64;
 static constexpr uint32_t kMaxVertices=12000, kMaxTriangles=12000;
@@ -72,6 +72,7 @@ struct MeshBuffers {
     float* uv0=nullptr; float* uv1=nullptr; float* normals=nullptr; uint8_t* pre=nullptr;
     void release() { std::free(pos);std::free(tri);std::free(aux);std::free(flag);std::free(uv0);std::free(uv1);std::free(normals);std::free(pre); }
 };
+
 static int inspectMesh(uintptr_t geom) {
     uint8_t head[kGeometryHeaderSize];
     std::memcpy(head, (void*)geom, sizeof(head));
@@ -83,7 +84,6 @@ static int inspectMesh(uintptr_t geom) {
     uintptr_t mt=rd32(head+kGeometryMorphTargetOffset);
     uintptr_t mats=rd32(head+0x20);
 
-    // Native meshes unsupported
     if (flags & 0x0F000000u) return 1;
     if (nMorph!=1 || nv<3 || nt<1 || nv>kMaxVertices || nt>kMaxTriangles || nSets>2)
         return 2;
@@ -175,11 +175,10 @@ static bool writeMesh(uintptr_t atomic, uintptr_t oldGeom, const uint8_t oldHead
 
     uint32_t flags=rd32(oldHead+8), nSets=rd32(oldHead+0x1C), nMat=rd32(oldHead+0x24), oldMats=rd32(oldHead+0x20);
     if (!nMat || nMat>512 || !oldMats || nSets>2) return false;
-    uint32_t fmt=(flags&0xFEu)|(nSets<<16); // Drop strip flag
+    uint32_t fmt=(flags&0xFEu)|(nSets<<16);  
     void* ng=create((int)b->m.nv,(int)b->m.nt,fmt);
     if(!ng) return false;
 
-    // Buffers need lock
     if(lock(ng,0xFFF)!=ng) { destroy(ng); return false; }
 
     uint8_t* g=(uint8_t*)ng;
@@ -212,7 +211,6 @@ static bool writeMesh(uintptr_t atomic, uintptr_t oldGeom, const uint8_t oldHead
     if(b->uv1 && uv1Ptr) std::memcpy((void*)uv1Ptr,b->uv1,b->m.nv*8);
     if(b->normals && rd32((uint8_t*)mt+0x18)) std::memcpy((void*)rd32((uint8_t*)mt+0x18),b->normals,b->m.nv*12);
 
-    // Grow bounding sphere
     float cx=rdf(oldMorph+4),cy=rdf(oldMorph+8),cz=rdf(oldMorph+0xC),r2=rdf(oldMorph+0x10);
     r2*=r2;
     for(uint32_t i=0;i<b->m.nv;i++) {
@@ -222,7 +220,6 @@ static bool writeMesh(uintptr_t atomic, uintptr_t oldGeom, const uint8_t oldHead
     uint8_t* nmt=(uint8_t*)mt;
     wrf(nmt+4,cx); wrf(nmt+8,cy); wrf(nmt+0xC,cz); wrf(nmt+0x10,std::sqrt(r2)+0.05f);
 
-    // White vertex colours
     if(g_api.memMalloc && g_api.extraVcVar && oldGeom) {
         const uint32_t vcOff=rd32((void*)g_api.extraVcVar);
         if(vcOff>=0x60u && vcOff<0x400u && (vcOff&3u)==0) {
@@ -245,13 +242,13 @@ static bool writeMesh(uintptr_t atomic, uintptr_t oldGeom, const uint8_t oldHead
     if(unlock(ng)!=ng) { destroy(ng); return false; }
     holdOldGeometry((void*)oldGeom);
     set((void*)atomic,ng,0);
-    destroy(ng); // Drop creation reference
+    destroy(ng);  
     return true;
 }
 }
 
 extern "C" void SAD_AndroidGeometryInit(const SADAndroidApi* api) { if(api)g_api=*api; }
-// Read only probe
+
 static constexpr uint32_t kEntityModelIndexOffset=0x26;
 static constexpr uint32_t kBaseInfoColModelOffset=0x2C;
 static constexpr uint32_t kColModelDataOffset=0x2C;
@@ -291,8 +288,7 @@ static void probeCollision(uintptr_t ent, SADAndroidGeomDiag* d) {
     if (tris && d->colNumTriangles) for (int k=0;k<4;++k) d->colTri0[k]=rd32((void*)(tris+k*4u));
 }
 
-// Collision proxy mesh
-static constexpr uint32_t kProxyMaxIndex=60000; // uint16 index cap
+static constexpr uint32_t kProxyMaxIndex=60000;  
 static uint32_t modelIndexOf(uintptr_t ent) { return rd16((void*)(ent+kEntityModelIndexOffset)); }
 static uintptr_t colModelOf(uintptr_t ent) {
     if (!g_api.modelInfoPtrs) return 0;
@@ -308,7 +304,7 @@ static uintptr_t collisionDataOf(uintptr_t ent) {
     if (!colData || rd16((void*)(colData+4))==0) return 0;
     return colData;
 }
-// Model bounding box
+
 static bool inColBounds(uintptr_t colModel, const SADVec3& p, float margin, float* centreDist) {
     const float mn[3]={rdf((void*)(colModel)),rdf((void*)(colModel+4)),rdf((void*)(colModel+8))};
     const float mx[3]={rdf((void*)(colModel+0xC)),rdf((void*)(colModel+0x10)),rdf((void*)(colModel+0x14))};
@@ -320,7 +316,7 @@ static bool inColBounds(uintptr_t colModel, const SADVec3& p, float margin, floa
         const float c=0.5f*(mn[i]+mx[i]);
         d2+=(pc[i]-c)*(pc[i]-c);
     }
-    // Box distance rank
+     
     float boxD2=0.0f;
     for (int i=0;i<3;i++) {
         const float lo=mn[i]-margin, hi=mx[i]+margin;
@@ -352,13 +348,11 @@ static int loadCollisionMesh(uintptr_t colData, MeshBuffers* b) {
     std::memcpy(b->pos,(void*)verts,nv*sizeof(SADVec3));
     for (uint32_t i=0;i<nt;i++) {
         for (int k=0;k<3;k++) b->tri[i*3+k]=(uint16_t)rd32((void*)(tris+i*16u+k*4u));
-        b->aux[i]=0; // Single material slot
+        b->aux[i]=0;  
     }
     b->m.nv=(int)nv; b->m.nt=(int)nt; b->m.pos=b->pos; b->m.tri=b->tri;
     b->m.aux=b->aux; b->m.flag=b->flag; b->m.normalAttr=-1;
 
-    // Planar UV projection
-    // Orient winding outward
     double centreX=0, centreY=0, centreZ=0;
     for (uint32_t v=0;v<nv;v++) { centreX+=b->pos[v].x; centreY+=b->pos[v].y; centreZ+=b->pos[v].z; }
     if (nv) { centreX/=nv; centreY/=nv; centreZ/=nv; }
@@ -368,7 +362,7 @@ static int loadCollisionMesh(uintptr_t colData, MeshBuffers* b) {
         float ux=bb.x-a.x, uy=bb.y-a.y, uz=bb.z-a.z, vx=c.x-a.x, vy=c.y-a.y, vz=c.z-a.z;
         float nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
         float cenX=(a.x+bb.x+c.x)/3.0f-(float)centreX, cenY=(a.y+bb.y+c.y)/3.0f-(float)centreY, cenZ=(a.z+bb.z+c.z)/3.0f-(float)centreZ;
-        if (nx*cenX+ny*cenY+nz*cenZ < 0.0f) {          // Flip inward triangles
+        if (nx*cenX+ny*cenY+nz*cenZ < 0.0f) {           
             uint16_t t=b->tri[i*3+1]; b->tri[i*3+1]=b->tri[i*3+2]; b->tri[i*3+2]=t;
             nx=-nx; ny=-ny; nz=-nz;
         }
@@ -386,20 +380,20 @@ static int loadCollisionMesh(uintptr_t colData, MeshBuffers* b) {
         if (len>1e-12f) { x/=len; y/=len; z/=len; } else { x=0; y=0; z=1; }
         b->normals[v*3]=x; b->normals[v*3+1]=y; b->normals[v*3+2]=z;
     }
-    const float kTexelsPerUnit=1.0f/3.0f; // Guessed tile scale
+    const float kTexelsPerUnit=1.0f/3.0f;  
     for (uint32_t v=0;v<nv;v++) {
         float nx=std::fabs(acc[v*3]), ny=std::fabs(acc[v*3+1]), nz=std::fabs(acc[v*3+2]);
         const SADVec3 &p=b->pos[v];
         float u, w;
-        if (nz>=nx && nz>=ny)      { u=p.x; w=p.y; }   // Top and bottom
-        else if (nx>=ny)           { u=p.y; w=p.z; }   // Sides facing X
-        else                       { u=p.x; w=p.z; }   // Sides facing Y
+        if (nz>=nx && nz>=ny)      { u=p.x; w=p.y; }    
+        else if (nx>=ny)           { u=p.y; w=p.z; }    
+        else                       { u=p.x; w=p.z; }    
         b->uv0[v*2]=u*kTexelsPerUnit; b->uv0[v*2+1]=w*kTexelsPerUnit;
     }
     b->m.fa[b->m.nf]=b->uv0; b->m.fdim[b->m.nf++]=2;
-    // Register normals
+
     b->m.normalAttr=(int)b->m.nf; b->m.fa[b->m.nf]=b->normals; b->m.fdim[b->m.nf++]=3;
-    // White prelit colours
+
     b->pre=(uint8_t*)std::malloc(65535*4);
     if (!b->pre) return 13;
     std::memset(b->pre,0xFF,65535*4);
@@ -408,7 +402,7 @@ static int loadCollisionMesh(uintptr_t colData, MeshBuffers* b) {
 }
 struct ProxyCandidate { bool valid; uintptr_t atomic, geom, colData; Frame f; float dist; uint32_t model; uintptr_t ent; };
 static constexpr float kProxyCraterScale=2.0f;
-// Closest triangle point
+ 
 static SADVec3 closestPointOnTriangle(SADVec3 p, SADVec3 a, SADVec3 b, SADVec3 c) {
     auto sub=[](SADVec3 x,SADVec3 y){return SADVec3{x.x-y.x,x.y-y.y,x.z-y.z};};
     auto dot=[](SADVec3 x,SADVec3 y){return x.x*y.x+x.y*y.y+x.z*y.z;};
@@ -424,7 +418,7 @@ static SADVec3 closestPointOnTriangle(SADVec3 p, SADVec3 a, SADVec3 b, SADVec3 c
     float denom=1.0f/(va+vb+vc); float v=vb*denom, w=vc*denom;
     return add(a,add(mul(ab,v),mul(ac,w)));
 }
-// Nearest face fallback
+ 
 static bool nearestSurface(const MeshBuffers& b, SADVec3 p, float maxDist, SADVec3* surface, SADVec3* normal) {
     float best=maxDist*maxDist; bool found=false;
     for (int t=0;t<b.m.nt;t++) {
@@ -450,7 +444,7 @@ static int carveProxy(const ProxyCandidate& p, float wx,float wy,float wz,float 
             if (std::isfinite(span) && span>extent) extent=span;
         }
     }
-    // Size based scale
+     
     float sizeScale=extent/12.0f; if (!(sizeScale>1.0f)) sizeScale=1.0f; if (sizeScale>4.0f) sizeScale=4.0f;
     radius*=kProxyCraterScale*sizeScale; depth*=kProxyCraterScale*sizeScale;
     probeCollision(p.ent,diag);
@@ -467,7 +461,7 @@ static int carveProxy(const ProxyCandidate& p, float wx,float wy,float wz,float 
     SADVec3 blast=toLocal(p.f,wx,wy,wz), surface{}, normal{};
     diag->carveLocal[0]=blast.x; diag->carveLocal[1]=blast.y; diag->carveLocal[2]=blast.z;
     if (!SAD_FindSurface(&b.m,&blast,kProbeRadius,&surface,&normal)) {
-        // Wider fallback search
+         
         if (!nearestSurface(b,blast,std::fmax(3.0f*kProbeRadius,2.0f*radius),&surface,&normal)) {
             b.release(); diag->proxyResult=-3; return 0;
         }
@@ -487,7 +481,6 @@ static int carveProxy(const ProxyCandidate& p, float wx,float wy,float wz,float 
     const int changed=SAD_CarveMesh(&b.m,&center,sphereRadius,&pole,edgeLength,1.0f,0,b.flag,&stats);
     if (changed<=0) { b.release(); diag->proxyResult=-5; return 0; }
 
-    // Reuse native header
     uint8_t head[kGeometryHeaderSize], morph[0x1C];
     std::memcpy(head,(void*)p.geom,kGeometryHeaderSize);
     std::memcpy(morph,(void*)rd32(head+kGeometryMorphTargetOffset),sizeof(morph));
@@ -523,11 +516,10 @@ extern "C" int SAD_AndroidCarveOneBuilding(float wx,float wy,float wz,float radi
         uintptr_t geom=rd32((void*)(atomic+0x18)); if(!geom)continue;
         Frame f{}; if(!entityFrame(ent,&f))continue;
 
-        // Skip native meshes
         SADVec3 localBlast=toLocal(f,wx,wy,wz);
         uint32_t flags=rd32((void*)(geom+8));
         if(flags & 0x0F000000u) {
-            // Collision model only
+
             const uintptr_t colModel=colModelOf(ent);
             if(!colModel) { ++diag->noCollisionSkipped; continue; }
             float cdist=0.0f;
@@ -536,7 +528,7 @@ extern "C" int SAD_AndroidCarveOneBuilding(float wx,float wy,float wz,float radi
             ++diag->nativeRejected;
             ++diag->nativeSamples;
             if(diag->nativeSamples==1) {
-                // Snapshot header fields
+
                 uint8_t nh[kGeometryHeaderSize];
                 std::memcpy(nh,(void*)geom,sizeof(nh));
                 diag->nativeFirstFlags=rd32(nh+8);
@@ -559,7 +551,6 @@ extern "C" int SAD_AndroidCarveOneBuilding(float wx,float wy,float wz,float radi
             continue;
         }
 
-        // Bounding sphere test
         uint32_t nv=rd32((void*)(geom+0x14)), nt=rd32((void*)(geom+0x10));
         uint32_t nMorph=rd32((void*)(geom+0x18));
         uintptr_t mt=rd32((void*)(geom+kGeometryMorphTargetOffset));
@@ -590,13 +581,14 @@ extern "C" int SAD_AndroidCarveOneBuilding(float wx,float wy,float wz,float radi
     }
     diag->candidateCount=(int)candidateCount;
 
+    int lastLoadError=0;
     for(uint32_t i=0;i<candidateCount;i++) {
         Candidate& c=candidates[i];
         MeshBuffers b; uint8_t head[kGeometryHeaderSize], morph[0x1C];
         int load=loadMesh(c.geom,&b,head,morph);
         if(load) {
-            b.release(); ++diag->meshLoadFailures; diag->lastLoadError=load;
-            continue; // Try next mesh
+            b.release(); ++diag->meshLoadFailures; lastLoadError=load; diag->lastLoadError=load;
+            continue;  
         }
 
         SADVec3 blast=toLocal(c.frame,wx,wy,wz), surface{}, normal{};
@@ -609,7 +601,6 @@ extern "C" int SAD_AndroidCarveOneBuilding(float wx,float wy,float wz,float radi
             b.release(); ++diag->normalFailures; continue;
         }
 
-        // Same as PC
         const float sphereRadius=(radius*radius+depth*depth)/(2.0f*depth);
         const float centerOffset=sphereRadius-depth;
         float edgeLength=0.6f*radius; if(edgeLength<0.6f)edgeLength=0.6f;
@@ -629,13 +620,13 @@ extern "C" int SAD_AndroidCarveOneBuilding(float wx,float wy,float wz,float radi
         if(carveProxy(proxy,wx,wy,wz,radius,depth,diag)>0) return 1;
     }
 
-    // Furthest failed stage
     if(diag->writeFailures) return -6;
     if(diag->carveFailures) return -5;
     if(diag->normalFailures) return -4;
     if(diag->surfaceFailures) return -3;
     if(diag->meshLoadFailures) return -2;
     if(diag->nearbyMeshes && !candidateCount) return 0;
+    (void)lastLoadError;
     return 0;
 }
 extern "C" void SAD_AndroidGeometryTick(void) {

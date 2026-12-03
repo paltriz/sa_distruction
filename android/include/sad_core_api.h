@@ -14,7 +14,6 @@ typedef struct SADVec3 {
     float x, y, z;
 } SADVec3;
 
-/* Mirrors GmMesh layout */
 typedef struct SADGmMesh {
     SAD_u32 nv, nt;
     SADVec3* pos;
@@ -33,14 +32,12 @@ typedef struct SADGmStats {
     SAD_u32 splits, feet, cuts, moved, bowlTris, holeTris, kept, shell, debris;
 } SADGmStats;
 
-/* Caller owns buffers */
 int SAD_CarveMesh(SADGmMesh* mesh,
                   const SADVec3* center, float radius,
                   const SADVec3* pole, float edge_length,
                   float shade, int break_through,
                   SAD_u8* moved, SADGmStats* stats);
 
-/* Find blast surface */
 int SAD_FindSurface(SADGmMesh* mesh, const SADVec3* blast, float probe_radius,
                     SADVec3* surface, SADVec3* normal);
 

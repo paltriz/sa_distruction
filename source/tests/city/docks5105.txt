@@ -1,0 +1,14 @@
+# The docks of Los Santos (from the game, 6 Oct 2026: "in the docks the ground is taken for a building as well"). The quays
+# are decks on walls with the sea under them - in shape bridges - and came down plate by plate (models 5115, 5184, 5105 ...).
+# A quay is level with the ground beside it: it is ground, and stays. The blasts are those of the game, in test mode.
+f5
+shot 2629.76 -2213.84 17.80 7
+shot 2627.58 -2205.10 12.85 2
+shot 2606.25 -2235.09 11.22 7
+shot 2598.68 -2239.96 9.31 2
+shot 2611.12 -2242.66 9.31 2
+somewhere taken for ground: a large platform at the sea or level with the land round it
+nowhere COLLAPSE model=5115
+nowhere COLLAPSE model=5105
+max holes 0
+max float 0

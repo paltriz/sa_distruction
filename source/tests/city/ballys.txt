@@ -1,0 +1,13 @@
+# Bally's: two towers (8391, 8392) on a base (8485), a third block (8393) beside it - four objects, one set of textures.
+# The first tower comes down and the base with it (one hit in test mode reaches both); the SECOND tower stood on that base and has nothing
+# to stand on any more: it comes down as well (from the scan of the whole map: it was left standing 16 m up in the air).
+f5
+shot 1913.32 1299.14 18.07 2
+expect model=8392 stands on it
+expect model 8392 stood on model 8485, which has come down
+max holes 0
+max float 30      # (v4.4: a ledge that runs round all of it, another object, keeps a piece over the base)
+max ghost 0
+max stillup 60
+min fell 2
+expect model=8393 stood against model 8485 (the same building): it stays, its torn face shows

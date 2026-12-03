@@ -1,0 +1,15 @@
+# The Excalibur: two hotel wings, the castle between them and the gatehouse are five objects with one set of textures.
+# One hit on a wing (test mode): the wing comes down, the castle beside it stays - torn where the wing stood against it
+# (v4.4; until then all of it came down, part after part).
+region 2060 950 2360 1230
+f5
+shot 2172.33 1058.66 23.70 2
+expect model=8882 stood against model 8498 (the same building): it stays, its torn face shows
+never is another part of the building
+max float 60
+max stillup 60
+max ghost 0
+min fell 1
+min boxesoff 5
+max holes 0
+max steep 150

@@ -1,0 +1,9 @@
+# The Excalibur once more, with one more view-blocking box: it stands half in a hotel wing (8498) and half in the castle
+# (8882). The wing comes down, the castle stays (v4.4): the box must stay as well - half of what it stands for still stands.
+region 2060 950 2360 1230
+box 2228 1050 10 12 60 30
+f5
+shot 2172.33 1058.66 23.70 2
+boxstate on
+max ghost 0
+min boxesoff 5

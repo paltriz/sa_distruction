@@ -1,3 +1,5 @@
+ 
+
 #include <cstdint>
 #include <atomic>
 #include <cstdarg>
@@ -19,7 +21,6 @@ struct ExplosionEvent {
     uint32_t id;
 };
 
-// SPSC ring buffer
 constexpr uint32_t kQueueSize = 128;
 constexpr uint32_t kQueueMask = kQueueSize - 1;
 static_assert((kQueueSize & kQueueMask) == 0, "queue size must be a power of two");
@@ -90,7 +91,7 @@ const char* meshReason(int code)
         default: return "none/unknown";
     }
 }
-// Live geometry toggle
+
 static constexpr bool kEnableExperimentalLiveGeometryReplacement = true;
 uintptr_t g_gameProcessSym = 0;
 uintptr_t g_addExplosionSym = 0;
@@ -135,7 +136,7 @@ void drainEventsOnGameThread()
         ++drained;
         const uint32_t logged = g_loggedEvents.fetch_add(1u, std::memory_order_relaxed) + 1u;
         float radius = 0.0f, depth = 0.0f;
-        // Grenades and rockets
+         
         if (event.type == 0) { radius = 2.2f; depth = 0.9f; }
         else if (event.type == 2) { radius = 2.8f; depth = 1.2f; }
         if (radius > 0.0f && kEnableExperimentalLiveGeometryReplacement) {
@@ -185,7 +186,7 @@ void drainEventsOnGameThread()
         }
     }
 }
-} // namespace
+} 
 
 DECL_HOOKv(SAD_GameProcess, void* self)
 {
@@ -222,7 +223,6 @@ ON_MOD_LOAD()
         return;
     }
 
-    // Resolve by name
     g_gameProcessSym = aml->GetSym(g_gameBase, "_ZN5CGame7ProcessEv");
     g_addExplosionSym = aml->GetSym(g_gameBase,
         "_ZN10CExplosion12AddExplosionEP7CEntityS1_14eExplosionType7CVectorjhfh");
@@ -264,7 +264,6 @@ ON_MOD_LOAD()
         return;
     }
 
-    // Hook after checks
     g_processHooked = aml->Hook(reinterpret_cast<void*>(g_gameProcessSym),
         reinterpret_cast<void*>(&HookOf_SAD_GameProcess),
         reinterpret_cast<void**>(&SAD_GameProcess));

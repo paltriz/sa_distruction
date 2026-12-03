@@ -12,10 +12,10 @@ struct SADAndroidApi {
     uintptr_t geometryDestroy;
     uintptr_t atomicSetGeometry;
     uintptr_t appendMaterial;
-    uintptr_t memMalloc;   /* Malloc address */
-    uintptr_t memFree;     /* Free address */
-    uintptr_t extraVcVar;  /* Vertex colour offset */
-    uintptr_t modelInfoPtrs; /* Model info table */
+    uintptr_t memMalloc;    
+    uintptr_t memFree;      
+    uintptr_t extraVcVar;   
+    uintptr_t modelInfoPtrs;  
 };
 void SAD_AndroidGeometryInit(const struct SADAndroidApi* api);
 typedef struct SADAndroidGeomDiag {
@@ -30,7 +30,7 @@ typedef struct SADAndroidGeomDiag {
     int writeFailures;
     int lastRejectReason;
     int lastLoadError;
-    /* Native snapshot fields */
+
     int nativeSamples;
     uint32_t nativeFirstFlags;
     uint32_t nativeFirstNumVertices;
@@ -45,29 +45,29 @@ typedef struct SADAndroidGeomDiag {
     uint32_t nativeFirstMesh;
     uint32_t nativeFirstRepEntry;
     uint32_t nativeFirstMorphTarget;
-    /* Collision snapshot fields */
+
     int colSamples;
     uint32_t colModelIndex, colInfo, colModel, colData;
     uint32_t colNumSpheres, colNumBoxes, colNumTriangles, colFlags;
     uint32_t colVertices, colTriangles, colTrianglePlanes, colShadowTriangles;
     uint32_t colVtx0[3];
     uint32_t colTri0[4];
-    /* Collision proxy fields */
+
     int proxyAttempts;
     int proxyResult;
-    /* Carved building info */
+     
     int noCollisionSkipped;
-    int carveSource;      /* Source type code */
-    uint32_t carveModel;  /* Carved model index */
-    uint32_t carveAtomic; /* Carved atomic pointer */
-    /* Model local carve */
-    float carveLocal[3];      /* Blast point */
-    float carveSurface[3];    /* Surface point */
-    float carveBoundsMin[3];  /* Model bounds min */
+    int carveSource;       
+    uint32_t carveModel;   
+    uint32_t carveAtomic;  
+     
+    float carveLocal[3];       
+    float carveSurface[3];     
+    float carveBoundsMin[3];   
     float carveBoundsMax[3];
-    float carveRadius;        /* Requested radius */
+    float carveRadius;         
 } SADAndroidGeomDiag;
-/* Negative stage codes */
+
 int SAD_AndroidCarveOneBuilding(float worldX, float worldY, float worldZ,
                                 float radius, float depth, SADAndroidGeomDiag* diag);
 void SAD_AndroidGeometryTick(void);

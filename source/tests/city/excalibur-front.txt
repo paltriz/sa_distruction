@@ -1,0 +1,14 @@
+region 2060 950 2360 1230
+f5
+collateral
+shot 2145.73 1111.63 19.83 2
+# (v4.2 in the game: the hit on the front brought down one part, the others stood open. v4.4: so it shall be - torn.
+# 10 Oct 2026: the front 8500 is mostly forecourt and drive - joined to the landscape: it does not come down at all)
+expect joined to the landscape
+never model=8500 stood against model 9078
+max holes 4
+max float 0
+max stillup 60      # (v4.4: the pseudo storeys of the torn part 8882 run along the shared face; the map from above attributes that line to 8500)
+max ghost 0
+max steep 100
+min fell 0

@@ -1,0 +1,12 @@
+# The Four Dragons: the walls of its tower are drawn as triangles 50 m long. Nothing of them is left standing as a slab cut
+# off slantwise (from the game, 6 Oct 2026), and the land under its hall has a hole like that of model 8419.
+f5
+shot 2022.78 1018.05 15.13 2
+expect hang over nothing
+max holes 0
+max float 20
+max stillup 150
+max ghost 0
+min fell 1
+min boxesoff 5
+max steep 6

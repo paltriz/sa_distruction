@@ -1,0 +1,14 @@
+# A tower 155 m high that stands in a car park (another object, other textures). The tower's low roofs are drawn over
+# places where the land is not drawn: the rubble covers where the tower stood AS IT IS DRAWN. The car park stays.
+f5
+shot 2037.64 2428.71 12.02 2
+shot 2217.15 2444.65 11.73 2
+shot 2217.15 2317.20 11.73 2
+shot 2037.64 2317.20 12.02 2
+never is another part of the building
+max holes 100
+max float 80      # (v4.4: large pieces lie across the heap with room under them; the torn face under the helipad hangs on its legs)
+min fell 1
+min boxesoff 3
+max steep 260
+max ghost 0

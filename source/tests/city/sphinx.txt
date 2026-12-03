@@ -1,0 +1,12 @@
+# The sphinx: body (8396) and head (9076) are two objects. The head has no walls of its own to stand on: it cannot stay
+# without the body and comes down with it (v4.4: parts that can stand on their own stay, torn).
+# The pyramid behind it touches the body too, but is drawn with other textures: it is another building and stays.
+f5
+shot 2199.76 1271.49 18.07 2
+expect model=9076 (a part of the same building) cannot stand on its own: it comes down as well
+never model 8395 is another part
+max holes 0
+max float 0
+max stillup 40
+min fell 2
+max steep 0

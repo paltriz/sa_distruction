@@ -1,0 +1,25 @@
+# A piece of LAND (land_46_sfw) with two built things on it. What comes down is a sixth of the model: the model is
+# mostly ground, and the pieces of land around it - drawn with the same textures - are no parts of a building: they are left
+# alone. (Without this rule the next piece of land, land_18_sfw, lost a structure as well, and holes opened round it.)
+f5
+shot -2666.69 1371.28 9.19 2
+# (10 Oct 2026: a piece of land with buildings on it is joined to the landscape - it takes craters, it does not come down)
+expect joined to the landscape
+shot -2696.41 1371.32 9.19 2
+shot -2704.28 1272.84 11.73 2
+shot -2658.75 1272.09 11.19 2
+shot -2661.25 1320.84 17.03 2
+shot -2688.17 1327.76 17.03 2
+shot -2701.77 1267.00 17.03 2
+shot -2661.27 1267.00 17.03 2
+shot -2661.25 1320.84 22.30 2
+shot -2688.17 1327.76 22.30 2
+shot -2701.77 1267.00 22.30 2
+shot -2661.27 1267.00 22.30 2
+shot -2661.25 1320.84 32.37 2
+shot -2688.17 1327.76 32.37 2
+shot -2701.77 1267.00 32.37 2
+shot -2661.27 1267.00 32.37 2
+max holes 30
+max ghost 0
+min fell 0

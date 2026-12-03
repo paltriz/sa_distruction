@@ -1,0 +1,18 @@
+# The hall of Las Venturas with the hole in the land under it (model 8419; from the game, 6 Oct 2026: "a hole in the ground, and nothing is drawn behind it").
+# Its roof is the lowest thing in the columns over the hole; it must come down with the walls, the rubble must close the hole,
+# and the view-blocking box of the hall must go.
+f5
+shot 2375.32 1179.71 20.81 2
+expect hang over nothing
+expect IT COMES DOWN
+expect view-blocking box of the game stood in it
+max holes 0
+max float 0
+max stillup 20
+max ghost 0
+min fell 1
+min boxesoff 1
+# F10: all boxes off, and on again - but for the one of the hall
+f10
+f10
+max steep 0
